@@ -103,3 +103,35 @@ func TestUnitAddMessageSectionExpand(t *testing.T) {
 		assert.JSONEq(t, raw, postedBlocks(t, map[string]any{"blocks": raw}))
 	})
 }
+
+func TestUnitAddMessageMarkdownListBareURL(t *testing.T) {
+	const url = "https://example.com/a"
+	posted := postedBlocks(t, map[string]any{
+		"content_type": "text/markdown",
+		"text":         "- " + url,
+	})
+
+	var blocks []struct {
+		Elements []struct {
+			Elements []struct {
+				Elements []struct {
+					Type string
+					URL  string
+				}
+			}
+		}
+	}
+	require.NoError(t, json.Unmarshal([]byte(posted), &blocks))
+	for _, block := range blocks {
+		for _, list := range block.Elements {
+			for _, item := range list.Elements {
+				for _, element := range item.Elements {
+					if element.Type == "link" && element.URL == url {
+						return
+					}
+				}
+			}
+		}
+	}
+	t.Fatalf("expected a link to %s in posted blocks: %s", url, posted)
+}

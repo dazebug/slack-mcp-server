@@ -663,11 +663,11 @@ func NewMCPServer(provider *provider.ApiProvider, logger *zap.Logger, enabledToo
 //
 // The descriptions are the only place a caller learns which Markdown dialect
 // this tool speaks, and getting it wrong fails silently: text/markdown goes
-// through slack-go-util (pinned in go.mod), which runs goldmark without the GFM
-// extensions, so Slack mrkdwn is either misrendered (*bold* becomes italic,
-// "• " lines collapse into one paragraph) or dropped outright (<url|label>
-// parses as a CommonMark autolink the converter does not emit). None of this
-// returns an error, so the caller sees a success response.
+// through slack-go-util (replaced by a fork in go.mod), which runs goldmark
+// without the GFM extensions, so Slack mrkdwn is misrendered (*bold* becomes
+// italic, "• " lines stay one paragraph instead of a list) and inline HTML
+// tags are dropped outright. None of this returns an error, so the caller sees
+// a success response.
 //
 // Mentions are container-dependent: paragraphs become mrkdwn section blocks
 // that resolve <@U123>, while list items and quotes become rich_text and
@@ -685,7 +685,7 @@ func newConversationsAddMessageTool() mcp.Tool {
 			mcp.Description("Timestamp of the parent message when posting a thread reply, in format 1234567890.123456. Optional; omit to post to the channel or DM instead."),
 		),
 		mcp.WithString("text",
-			mcp.Description("Message text. For `content_type=text/markdown` (default), use Markdown, NOT Slack mrkdwn. Slack links such as `<url|label>` and `<url>` are silently deleted; use `[label](url)`. Mentions such as `<@U123>` are honored only in plain paragraphs — inside list items, headings, or block quotes they render as literal text. Single newlines within a paragraph are removed with no separator; start every bullet item with `- ` (never `• `), or use a blank line to start a new paragraph. Use `**bold**`; `*text*` becomes italic. Other reliable forms are plain paragraphs, `#` headings, inline code, fenced code blocks, and `> ` block quotes. Do not use tables, task lists such as `- [ ] todo`, or `~~strikethrough~~`. For unformatted text, use `content_type=text/plain`."),
+			mcp.Description("Message text. For `content_type=text/markdown` (default), use Markdown, NOT Slack mrkdwn. Bare URLs, `<url>`, and `[label](url)` become links in paragraphs and list items, but not in headings or block quotes. Use `[label](url)` for named links: `<url|label>` stays literal in a list item when the label contains a space. Mentions such as `<@U123>` are honored only in plain paragraphs — inside list items, headings, or block quotes they render as literal text. Single newlines are kept within a paragraph but removed with no separator within a list item; start every bullet item with `- ` (never `• `), and use a blank line to start a new paragraph. Use `**bold**`; `*text*` becomes italic. Other reliable forms are plain paragraphs, `#` headings, inline code, fenced code blocks, and `> ` block quotes. Do not use tables, task lists such as `- [ ] todo`, or `~~strikethrough~~`. For unformatted text, use `content_type=text/plain`."),
 		),
 		mcp.WithString("content_type",
 			mcp.DefaultString("text/markdown"),

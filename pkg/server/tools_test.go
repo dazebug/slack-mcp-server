@@ -82,7 +82,7 @@ func TestUnitConversationsAddMessageDescribesMarkdownDialect(t *testing.T) {
 	textDesc := description(t, tool, "text")
 	assertMentions(t, "text", textDesc,
 		"Slack mrkdwn",
-		"`<url|label>`", "`<url>`", "`[label](url)`", "silently deleted",
+		"`<url|label>`", "`<url>`", "`[label](url)`", "bare urls", "stays literal", "kept within a paragraph",
 		"`<@U123>`", "literal text",
 		"single newlines", "no separator", "blank line", "`- `", "`• `",
 		"`**bold**`", "`*text*`", "italic",
